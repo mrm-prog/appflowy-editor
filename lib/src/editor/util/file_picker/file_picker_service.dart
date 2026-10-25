@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:file_picker/file_picker.dart';
 
 class FilePickerResult {
@@ -27,9 +29,10 @@ abstract class FilePickerService {
   }) async =>
       throw UnimplementedError('pickFiles() has not been implemented.');
 
-  Future<String?> saveFile({
+  Future<Uri?> saveFile({
     String? dialogTitle,
-    String? fileName,
+    required String fileName,
+    required Uint8List bytes,
     String? initialDirectory,
     FileType type = FileType.any,
     List<String>? allowedExtensions,

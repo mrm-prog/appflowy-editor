@@ -335,18 +335,24 @@ class _UploadImageMenuState extends State<UploadImageMenu> {
               dialogTitle: '',
               type: kIsWeb ? fp.FileType.custom : fp.FileType.image,
               allowedExtensions: kIsWeb ? allowedExtensions : null,
-              withData: kIsWeb,
             );
-            if (result != null && result.files.isNotEmpty) {
-              setState(() {
-                final bytes = result.files.first.bytes;
-                if (kIsWeb && bytes != null) {
-                  _imagePathOrContent = base64String(bytes);
-                } else {
-                  _imagePathOrContent = result.files.first.path;
-                }
-              });
+
+            if (result == null || result.files.isEmpty) {
+              return;
             }
+
+            final file = result.files.first;
+
+            final content =
+                kIsWeb ? base64String(await file.readAsBytes()) : file.path;
+
+            if (content == null || !mounted) {
+              return;
+            }
+
+            setState(() {
+              _imagePathOrContent = content;
+            });
           },
           child: Container(
             height: 60,

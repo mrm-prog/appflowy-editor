@@ -1,10 +1,14 @@
+import 'dart:typed_data';
+
 import 'package:appflowy_editor/src/editor/util/file_picker/file_picker_service.dart';
 import 'package:file_picker/file_picker.dart' as fp;
 
 class FilePicker implements FilePickerService {
   @override
   Future<String?> getDirectoryPath({String? title}) {
-    return fp.FilePicker.platform.getDirectoryPath();
+    return fp.FilePicker.getDirectoryPath(
+      dialogTitle: title,
+    );
   }
 
   @override
@@ -19,37 +23,66 @@ class FilePicker implements FilePickerService {
     bool withReadStream = false,
     bool lockParentWindow = false,
   }) async {
-    final result = await fp.FilePicker.platform.pickFiles(
+    final windowsOptions = fp.WindowsOptions(
+      lockParentWindow: lockParentWindow,
+    );
+
+    final linuxOptions = fp.LinuxOptions(
+      lockParentWindow: lockParentWindow,
+    );
+
+    if (allowMultiple) {
+      final files = await fp.FilePicker.pickFiles(
+        dialogTitle: dialogTitle,
+        initialDirectory: initialDirectory,
+        type: type,
+        allowedExtensions: allowedExtensions,
+        onFileLoading: onFileLoading,
+        windowsOptions: windowsOptions,
+        linuxOptions: linuxOptions,
+      );
+
+      return FilePickerResult(files);
+    }
+
+    final file = await fp.FilePicker.pickFile(
       dialogTitle: dialogTitle,
       initialDirectory: initialDirectory,
       type: type,
       allowedExtensions: allowedExtensions,
       onFileLoading: onFileLoading,
-      allowMultiple: allowMultiple,
-      withData: withData,
-      withReadStream: withReadStream,
-      lockParentWindow: lockParentWindow,
+      windowsOptions: windowsOptions,
+      linuxOptions: linuxOptions,
     );
 
-    return FilePickerResult(result?.files ?? []);
+    return FilePickerResult([
+      if (file != null) file,
+    ]);
   }
 
   @override
-  Future<String?> saveFile({
+  Future<Uri?> saveFile({
     String? dialogTitle,
-    String? fileName,
+    required String fileName,
+    required Uint8List bytes,
     String? initialDirectory,
     fp.FileType type = fp.FileType.any,
     List<String>? allowedExtensions,
     bool lockParentWindow = false,
   }) {
-    return fp.FilePicker.platform.saveFile(
+    return fp.FilePicker.saveFile(
       dialogTitle: dialogTitle,
       fileName: fileName,
+      bytes: bytes,
       initialDirectory: initialDirectory,
       type: type,
       allowedExtensions: allowedExtensions,
-      lockParentWindow: lockParentWindow,
+      windowsOptions: fp.WindowsOptions(
+        lockParentWindow: lockParentWindow,
+      ),
+      linuxOptions: fp.LinuxOptions(
+        lockParentWindow: lockParentWindow,
+      ),
     );
   }
 }

@@ -406,7 +406,6 @@ class _HomePageState extends State<HomePage> {
       case ExportFileType.pdf:
         result = documentToMarkdown(editorState.document);
         break;
-
       case ExportFileType.delta:
         throw UnimplementedError();
     }
@@ -424,7 +423,9 @@ class _HomePageState extends State<HomePage> {
       final path = File(
         '${appStorageDirectory.path}/${DateTime.now()}.${fileType.extension}',
       );
+
       await path.writeAsString(result);
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -435,68 +436,68 @@ class _HomePageState extends State<HomePage> {
         );
       }
     } else {
-      // for desktop
-      final path = await FilePicker.platform.saveFile(
+      // Desktop
+      final Uint8List bytes;
+
+      if (fileType == ExportFileType.pdf) {
+        final pdf = await PdfHTMLEncoder(
+          fontFallback: [
+            await PdfGoogleFonts.notoColorEmoji(),
+            await PdfGoogleFonts.notoColorEmojiRegular(),
+          ],
+        ).convert(result);
+
+        bytes = await pdf.save();
+      } else {
+        bytes = Uint8List.fromList(utf8.encode(result));
+      }
+
+      final uri = await FilePicker.saveFile(
         fileName: 'document.${fileType.extension}',
+        bytes: bytes,
       );
-      if (path != null) {
-        await File(path).writeAsString(result);
-        if (fileType == ExportFileType.pdf) {
-          final pdf = await PdfHTMLEncoder(
-            fontFallback: [
-              await PdfGoogleFonts.notoColorEmoji(),
-              await PdfGoogleFonts.notoColorEmojiRegular(),
-            ],
-          ).convert(result);
 
-          await File(path).writeAsBytes(await pdf.save());
-        }
-
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('This document is saved to the $path'),
-            ),
-          );
-        }
+      if (uri != null && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('This document is saved to the $uri'),
+          ),
+        );
       }
     }
   }
 
   void _importFile(ExportFileType fileType) async {
-    final result = await FilePicker.platform.pickFiles(
-      allowMultiple: false,
+    final file = await FilePicker.pickFile(
       allowedExtensions: [fileType.extension],
       type: FileType.custom,
     );
-    var plainText = '';
-    if (!kIsWeb) {
-      final path = result?.files.single.path;
-      if (path == null) {
-        return;
-      }
-      plainText = await File(path).readAsString();
-    } else {
-      final bytes = result?.files.first.bytes;
-      if (bytes == null) {
-        return;
-      }
-      plainText = const Utf8Decoder().convert(bytes);
+
+    if (file == null) {
+      return;
     }
 
+    final plainText = utf8.decode(await file.readAsBytes());
+
     var jsonString = '';
+
     switch (fileType) {
       case ExportFileType.documentJson:
         jsonString = plainText;
         break;
+
       case ExportFileType.markdown:
-        jsonString = jsonEncode(markdownToDocument(plainText).toJson());
+        jsonString = jsonEncode(
+          markdownToDocument(plainText).toJson(),
+        );
         break;
+
       case ExportFileType.delta:
         final delta = Delta.fromJson(jsonDecode(plainText));
         final document = quillDeltaEncoder.convert(delta);
         jsonString = jsonEncode(document.toJson());
         break;
+
       case ExportFileType.pdf:
         throw UnimplementedError();
     }
