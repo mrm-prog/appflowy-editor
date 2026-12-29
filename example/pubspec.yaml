@@ -52,6 +52,7 @@ dependencies:
   markdown:
   universal_platform: ^1.1.0
 
+  material_ui: any
 dependency_overrides:
   appflowy_editor:
     path: ../

@@ -6,7 +6,7 @@ import 'package:appflowy_editor_sync_plugin/appflowy_editor_sync_utility_functio
 import 'package:appflowy_editor_sync_plugin/editor_state_sync_wrapper.dart';
 import 'package:appflowy_editor_sync_plugin/types/sync_db_attributes.dart';
 import 'package:appflowy_editor_sync_plugin/types/update_types.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Manages changes and updates for an editor in a collaborative setting
 class EditorChanges {

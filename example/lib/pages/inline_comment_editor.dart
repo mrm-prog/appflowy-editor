@@ -1,5 +1,5 @@
 import 'package:appflowy_editor/appflowy_editor.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class InlineCommentEditor extends StatefulWidget {
   const InlineCommentEditor({super.key});
