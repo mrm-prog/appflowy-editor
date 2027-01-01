@@ -36,6 +36,7 @@ dependencies:
   url_launcher: "^6.1.11"
 
   material_ui: any
+  phosphor_icons: ^3.0.1
 dev_dependencies:
   awesome_lints:
     git:

@@ -353,6 +353,7 @@ class _AppFlowyRichTextState extends State<AppFlowyRichText>
     Selection selection, {
     bool shiftWithBaseOffset = false,
     RenderParagraph? paragraph,
+    BoxHeightStyle boxHeightStyle = BoxHeightStyle.max,
   }) {
     paragraph ??= _renderParagraph;
     if (kDebugMode && paragraph?.debugNeedsLayout == true) {
@@ -365,7 +366,7 @@ class _AppFlowyRichTextState extends State<AppFlowyRichText>
     final rects = paragraph
         ?.getBoxesForSelection(
           textSelection,
-          boxHeightStyle: BoxHeightStyle.max,
+          boxHeightStyle: boxHeightStyle,
         )
         .map((box) => box.toRect())
         .toList(growable: false);
@@ -791,4 +792,19 @@ extension AppFlowyRichTextAttributes on Attributes {
   bool get autoComplete => this[AppFlowyRichTextKeys.autoComplete] == true;
 
   bool get transparent => this[AppFlowyRichTextKeys.transparent] == true;
+}
+
+extension TightSelectionRects on SelectableMixin {
+  List<Rect> getTightRectsInSelection(Selection selection) {
+    final delegate = this;
+
+    if (delegate is _AppFlowyRichTextState) {
+      return delegate.getRectsInSelection(
+        selection,
+        boxHeightStyle: BoxHeightStyle.tight,
+      );
+    }
+
+    return delegate.getRectsInSelection(selection);
+  }
 }
